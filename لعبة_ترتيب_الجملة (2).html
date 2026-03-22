@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة ترتيب الجملة - الشتاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #1D9E75; --green-dark: #0F6E56; --green-light: #E1F5EE;
+    --blue: #185FA5; --blue-dark: #0C447C;
+    --red: #E24B4A; --red-light: #FCEBEB;
+    --bg: #f5f3ee; --card: #ffffff; --text: #1a1a1a; --text-muted: #6b6b6b; --border: #e0dcd4;
+  }
+  body { font-family: 'Tajawal', sans-serif; background: var(--bg); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .wrap { width: 100%; max-width: 660px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header .tag { display: inline-block; background: var(--green-light); color: var(--green-dark); font-size: 13px; font-weight: 500; padding: 4px 14px; border-radius: 20px; margin-bottom: 10px; }
+  .header h1 { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .header p { font-size: 14px; color: var(--text-muted); }
+
+  /* Login */
+  .card { background: var(--card); border-radius: 20px; border: 1px solid var(--border); padding: 2rem; }
+  .login-screen { text-align: center; }
+  .login-screen h2 { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .login-screen p { font-size: 14px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .name-input { width: 100%; padding: 14px 16px; font-size: 18px; font-family: 'Tajawal', sans-serif; border: 2px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); text-align: center; outline: none; transition: border-color 0.2s; }
+  .name-input:focus { border-color: var(--green); }
+  .btn-start { margin-top: 1rem; width: 100%; padding: 14px; font-size: 17px; font-family: 'Tajawal', sans-serif; font-weight: 700; background: var(--green); color: white; border: none; border-radius: 12px; cursor: pointer; transition: background 0.15s; }
+  .btn-start:hover { background: var(--green-dark); }
+  .btn-start:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Game */
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
+  .score-badge { background: var(--green-light); color: var(--green-dark); font-weight: 700; padding: 2px 12px; border-radius: 20px; font-size: 13px; }
+  .progress-bar { background: #e8e5df; border-radius: 20px; height: 8px; overflow: hidden; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--green), #5DCAA5); transition: width 0.5s ease; }
+  .sentence-revealed { background: var(--bg); border-radius: 14px; border: 1px solid var(--border); padding: 1rem 1.25rem; text-align: center; font-size: 19px; font-weight: 700; color: var(--green-dark); min-height: 56px; margin-bottom: 1rem; transition: opacity 0.3s; line-height: 1.8; }
+  .answer-zone { min-height: 64px; border: 2px dashed var(--border); border-radius: 14px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-bottom: 1rem; transition: all 0.25s; background: #faf9f7; }
+  .answer-zone.correct { border-color: var(--green); background: var(--green-light); }
+  .answer-zone.wrong { border-color: var(--red); background: var(--red-light); animation: shake 0.35s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .zone-hint { font-size: 13px; color: #aaa; }
+  .words-zone { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 1.25rem; min-height: 50px; }
+  .word-chip { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 18px; font-size: 17px; font-weight: 500; cursor: pointer; user-select: none; transition: all 0.15s; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+  .word-chip:hover { border-color: var(--green); background: var(--green-light); color: var(--green-dark); transform: translateY(-2px); }
+  .word-chip.used { opacity: 0.28; pointer-events: none; transform: none; }
+  .placed-chip { background: var(--green-light); border: 1.5px solid var(--green); border-radius: 12px; padding: 9px 18px; font-size: 17px; font-weight: 500; cursor: pointer; color: var(--green-dark); transition: all 0.15s; }
+  .placed-chip:hover { background: var(--red-light); border-color: var(--red); color: var(--red); }
+  .feedback { text-align: center; font-size: 15px; font-weight: 700; min-height: 26px; margin-bottom: 0.75rem; }
+  .feedback.ok { color: var(--green-dark); }
+  .feedback.no { color: var(--red); }
+  .btn-row { display: flex; gap: 10px; justify-content: center; }
+  .btn { border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 15px; font-weight: 500; padding: 10px 24px; cursor: pointer; transition: all 0.15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-check { background: var(--green); color: white; border-color: var(--green-dark); box-shadow: 0 4px 12px rgba(29,158,117,0.2); }
+  .btn-check:hover { background: var(--green-dark); }
+  .btn-next { background: var(--blue); color: white; border-color: var(--blue-dark); box-shadow: 0 4px 12px rgba(24,95,165,0.2); }
+  .btn-next:hover { background: var(--blue-dark); }
+
+  /* Score popup */
+  .score-popup-overlay { display: flex; align-items: center; justify-content: center; padding: 2rem 0; }
+  .score-popup { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 2rem 2.5rem; text-align: center; width: 100%; max-width: 360px; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .popup-emoji { font-size: 52px; margin-bottom: 0.5rem; }
+  .popup-earned-label { font-size: 14px; color: var(--text-muted); margin-bottom: 4px; }
+  .popup-earned { font-size: 22px; font-weight: 700; margin-bottom: 1rem; }
+  .popup-earned.ok { color: var(--green-dark); }
+  .popup-earned.no { color: var(--red); }
+  .popup-divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+  .popup-total-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  .popup-total-score { font-size: 80px; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 4px; }
+  .popup-max { font-size: 14px; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .popup-btn { background: var(--blue); color: white; border: none; border-radius: 12px; font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 700; padding: 13px 32px; cursor: pointer; width: 100%; transition: background 0.15s; }
+  .popup-btn:hover { background: var(--blue-dark); }
+
+  /* Result */
+  .result-screen { text-align: center; padding: 2rem 1rem; }
+  .big-score { font-size: 72px; font-weight: 700; color: var(--green); line-height: 1; margin-bottom: 4px; }
+  .result-screen h2 { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .result-screen p { color: var(--text-muted); font-size: 15px; margin-bottom: 1.5rem; }
+  .player-tag { display: inline-block; background: var(--green-light); color: var(--green-dark); padding: 4px 16px; border-radius: 20px; font-size: 14px; font-weight: 500; margin-bottom: 1rem; }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 22px; }
+    .word-chip, .placed-chip { font-size: 15px; padding: 7px 12px; }
+    .sentence-revealed { font-size: 16px; }
+    .popup-total-score { font-size: 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="tag">درس الشتاء</div>
+    <h1>رتّب الجملة</h1>
+    <p>اضغط على الكلمات لترتيبها وكوّن الجملة الصحيحة</p>
+  </div>
+  <div class="card" id="main-card">
+    <div class="login-screen">
+      <h2>مرحباً بك 👋</h2>
+      <p>اكتب اسمك الكامل للبدء</p>
+      <input class="name-input" type="text" id="name-input" placeholder="اسمك هنا..." maxlength="40" />
+      <button class="btn-start" id="btn-start" disabled onclick="startGame()">ابدأ اللعبة ←</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const sentences = [
+  "نَهَضَتْ رَشا مِنْ فِراشِها وَنَظَّفَتْ أَسْنانَها بِالْفُرْشاةِ",
+  "ارْتَدَتْ رَشا مَلابِسَ دافِئَةً قَبْلَ تَوَجُّهِها إِلى الْمَدْرَسَةِ",
+  "نَظَرَتْ رَشا مِنَ النّافِذَةِ فَرَأَتْ رَذاذًا يَتَساقَطُ",
+  "قالَتْ رَشا سَآخُذُ مِظَلَّتي فَقَدْ تُمْطِرُ الْيَوْمَ",
+  "قالَتِ الْأُمُّ إِنَّ قَوْسَ قُزَحَ يَعْلو في الأُفُقِ",
+  "سَمِعَتْ رَشا صَفيرَ الرّيحِ وَتابَعَتْ سَيْرَها مُسْتَمْتِعَةً",
+  "تَحَلَّقَتْ رَشا وَإِخْوَتُها حَوْلَ الْجَدَّةِ في الْمَساءِ",
+  "كانَتِ الْجَدَّةُ تَشْوي الْكَسْتَناءَ وَتَقُصُّ عَلَيْهِمْ قِصَّةً"
+];
+
+const MAX = sentences.length * 2;
+let playerName = "", current = 0, score = 0, placed = [], shuffledWords = [], attempts = 0, checked = false;
+
+document.getElementById('name-input').addEventListener('input', function() {
+  document.getElementById('btn-start').disabled = this.value.trim().length < 2;
+});
+document.getElementById('name-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim().length >= 2) startGame();
+});
+
+function startGame() {
+  playerName = document.getElementById('name-input').value.trim();
+  if (!playerName) return;
+  current = 0; score = 0;
+  renderGame();
+}
+
+function shuffleArr(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderGame() {
+  if (current >= sentences.length) { showResult(); return; }
+  const words = sentences[current].split(' ');
+  shuffledWords = shuffleArr(words);
+  placed = []; attempts = 0; checked = false;
+  const pct = Math.round((current / sentences.length) * 100);
+
+  document.getElementById('main-card').innerHTML = `
+    <div class="progress-row">
+      <span>الجملة ${current + 1} من ${sentences.length}</span>
+      <span class="score-badge">المجموع: ${score} / ${MAX}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="sentence-revealed" id="sentence-revealed" style="opacity:0"> </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="answer-zone" id="answer-zone">
+      <span class="zone-hint" id="zone-hint">اضغط على الكلمات لترتيبها هنا</span>
+    </div>
+    <div class="words-zone" id="words-zone">
+      ${shuffledWords.map((w, i) => `<div class="word-chip" id="wc-${i}" onclick="place(${i})">${w}</div>`).join('')}
+    </div>
+    <div class="btn-row" id="btn-row">
+      <button class="btn" onclick="resetWords()">إعادة</button>
+      <button class="btn btn-check" onclick="check()">تحقق ✓</button>
+    </div>
+  `;
+}
+
+function place(idx) {
+  if (checked || placed.includes(idx)) return;
+  placed.push(idx);
+  const hint = document.getElementById('zone-hint');
+  if (hint) hint.remove();
+  const zone = document.getElementById('answer-zone');
+  const el = document.createElement('div');
+  el.className = 'placed-chip';
+  el.textContent = shuffledWords[idx];
+  el.onclick = () => { if (!checked) unplace(idx, el); };
+  zone.appendChild(el);
+  document.getElementById(`wc-${idx}`).classList.add('used');
+  zone.classList.remove('correct', 'wrong');
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('sentence-revealed').style.opacity = '0';
+}
+
+function unplace(idx, el) {
+  placed = placed.filter(i => i !== idx);
+  el.remove();
+  document.getElementById(`wc-${idx}`).classList.remove('used');
+  const zone = document.getElementById('answer-zone');
+  if (zone.children.length === 0)
+    zone.innerHTML = `<span class="zone-hint" id="zone-hint">اضغط على الكلمات لترتيبها هنا</span>`;
+}
+
+function resetWords() {
+  if (checked) return;
+  const zone = document.getElementById('answer-zone');
+  zone.innerHTML = `<span class="zone-hint" id="zone-hint">اضغط على الكلمات لترتيبها هنا</span>`;
+  zone.classList.remove('correct', 'wrong');
+  placed = [];
+  shuffledWords.forEach((_, i) => { const el = document.getElementById(`wc-${i}`); if (el) el.classList.remove('used'); });
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('sentence-revealed').style.opacity = '0';
+}
+
+function check() {
+  if (checked) return;
+  const correct = sentences[current].split(' ');
+  const answer = placed.map(i => shuffledWords[i]);
+  const zone = document.getElementById('answer-zone');
+  const fb = document.getElementById('feedback');
+  const revealed = document.getElementById('sentence-revealed');
+  attempts++;
+
+  revealed.textContent = sentences[current];
+  revealed.style.opacity = '1';
+
+  const isCorrect = answer.join(' ') === correct.join(' ');
+
+  if (isCorrect) {
+    checked = true;
+    zone.classList.add('correct');
+    fb.textContent = 'أحسنت! ترتيب صحيح ✓';
+    fb.className = 'feedback ok';
+    const earned = attempts === 1 ? 2 : 1;
+    score += earned;
+    setTimeout(() => showScorePopup(true, earned), 700);
+  } else {
+    zone.classList.add('wrong');
+    fb.textContent = 'الترتيب غير صحيح، حاول مجدداً...';
+    fb.className = 'feedback no';
+    setTimeout(() => {
+      zone.classList.remove('wrong');
+      revealed.style.opacity = '0';
+      fb.textContent = '';
+      fb.className = 'feedback';
+    }, 1800);
+  }
+}
+
+function showScorePopup(isCorrect, earned) {
+  const isLast = current === sentences.length - 1;
+  const emoji = attempts === 1 ? '🌟' : '👍';
+  const pct = Math.round((score / MAX) * 100);
+  const stars = pct >= 85 ? '⭐⭐⭐' : pct >= 60 ? '⭐⭐' : '⭐';
+  const btnLabel = isLast ? 'عرض النتيجة النهائية 🎉' : 'التالي ←';
+
+  document.getElementById('main-card').innerHTML = `
+    <div class="score-popup-overlay">
+      <div class="score-popup">
+        <div class="popup-emoji">${emoji}</div>
+        <div class="popup-earned-label">النقاط المكتسبة</div>
+        <div class="popup-earned ok">+${earned} نقطة</div>
+        <hr class="popup-divider">
+        <div class="popup-total-label">مجموع نقاطك حتى الآن</div>
+        <div class="popup-total-score">${score}</div>
+        <div class="popup-max">من أصل ${MAX} نقطة &nbsp; ${stars}</div>
+        <button class="popup-btn" onclick="next()">${btnLabel}</button>
+      </div>
+    </div>
+  `;
+}
+
+function next() { current++; renderGame(); }
+
+function getStars(pct) {
+  if (pct >= 85) return '⭐⭐⭐';
+  if (pct >= 60) return '⭐⭐';
+  return '⭐';
+}
+
+function showResult() {
+  const pct = Math.round((score / MAX) * 100);
+  document.getElementById('main-card').innerHTML = `
+    <div class="result-screen">
+      <div style="font-size:60px;margin-bottom:0.5rem">🎉</div>
+      <div class="player-tag">${playerName}</div>
+      <div style="font-size:32px;margin-bottom:0.75rem">${getStars(pct)}</div>
+      <div class="big-score">${score}</div>
+      <p>من أصل ${MAX} نقطة</p>
+      <h2>أحسنت! أكملت جميع الجمل</h2>
+      <p>رتّبت ${sentences.length} جمل من نص الشتاء بنجاح</p>
+      <button class="btn btn-check" onclick="location.reload()" style="padding:12px 36px;font-size:16px;margin-top:0.5rem;">العب مجدداً</button>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
